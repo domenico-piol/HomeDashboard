@@ -1,0 +1,8 @@
+services:
+  homedashboard:
+    image: domenicopiol/homedashboard:latest
+    container_name: homedashboard
+    ports:
+      - "8080:8080"
+    network_mode: host
+    restart: on-failure
