@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+    GREETING: smarthomeEndpoint
+    IMAGE_VERSION: v1
+
+tasks:
+    default:
+        desc: Print a greeting message
+        cmds:
+            - echo "Taskfile for {{.GREETING}}"
+            - 'echo "    Usage: task <taskname>"'
+            - 'echo "    Valid tasks: build, create-image, down, run, cleanall"'
+        silent: true
+
+    build:
+        cmds:
+            - mvn clean package -Dnative
+        silent: true
+    
+    create-image:
+        cmds:
+            - podman build -t domenicopiol/homedashboard:{{.IMAGE_VERSION}} .
+            - podman tag domenicopiol/homedashboard:{{.IMAGE_VERSION}} domenicopiol/homedashboard:latest
+        silent: true
+    
+    stop-podman:
+        cmds:
+            - podman compose -f compose.yaml down
+            - echo
+            - podman ps
+        silent: true
+    
+    run-dev:
+        cmds:
+            - mvn quarkus:dev
+        silent: true
+    run-podman:
+        cmds:
+            - podman compose -f compose.yaml up -d
+            - echo
+            - podman ps -a
+        silent: true
+    
+    cleanall:
+        cmds:
+            - mvn clean
+            - podman rmi --all
