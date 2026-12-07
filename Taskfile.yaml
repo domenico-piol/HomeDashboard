@@ -3,7 +3,7 @@
 version: '3'
 
 vars:
-    GREETING: smarthomeEndpoint
+    GREETING: HomeDashboard
     IMAGE_VERSION: v1
 
 tasks:
@@ -37,6 +37,7 @@ tasks:
         cmds:
             - mvn quarkus:dev
         silent: true
+
     run-podman:
         cmds:
             - podman compose -f compose.yaml up -d
