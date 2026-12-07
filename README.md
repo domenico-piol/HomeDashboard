@@ -4,7 +4,13 @@ Bla bla...
 
 
 ## Building the application
+Make sure to start Podman with
+```shell script
+podman machine set --memory 8192
+```
+or the build will fail with an out-of-memory error.
 
+Build with:
 ```shell script
 task build
 ```

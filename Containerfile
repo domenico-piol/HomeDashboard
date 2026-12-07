@@ -1,6 +1,4 @@
-FROM fedora-minimal:latest
-
-RUN dnf install wol httpie jq -y
+FROM quay.io/fedora/fedora-minimal:latest
 
 WORKDIR /app/
 COPY target/HomeDashboard-*-runner /app/homedashboard

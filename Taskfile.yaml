@@ -17,7 +17,7 @@ tasks:
 
     build:
         cmds:
-            - mvn clean package -Dnative
+            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman
         silent: true
     
     create-image:
