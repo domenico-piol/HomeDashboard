@@ -13,6 +13,10 @@ tasks:
             - echo "Taskfile for {{.GREETING}}"
             - 'echo "    Usage: task <taskname>"'
             - 'echo "    Valid tasks: build, build-container, run-dev, run-podman, stop-podman, cleanall"'
+            - cmd: echo -e "\n...running on MacOS"
+              if: '[ "{{OS}}" = "darwin" ]'
+            - cmd: echo -e "\n...running on Linux"
+              if: '[ "{{OS}}" = "linux" ]'
         silent: true
 
     build:
@@ -22,9 +26,18 @@ tasks:
     
     build-container:
         cmds:
-            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman
+            - cmd: mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman
+              if: '[ "{{OS}}" = "darwin" ]'
+            - cmd: mvn clean package -Dnative
+              if: '[ "{{OS}}" = "linux" ]'
             - podman build -t domenicopiol/homedashboard:{{.IMAGE_VERSION}} .
             - podman tag domenicopiol/homedashboard:{{.IMAGE_VERSION}} domenicopiol/homedashboard:latest
+        silent: true
+
+    build-x86-on-macos:
+        cmds:
+            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-graalvmce-builder-image:25i6-java25.0.5.1-amd64
+            - podman build --arch amd64 -t domenicopiol/homedashboard:{{.IMAGE_VERSION}}-amd64 .
         silent: true
     
     stop-podman:
