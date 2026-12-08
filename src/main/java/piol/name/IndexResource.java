@@ -17,6 +17,12 @@ public class IndexResource {
     Template index;
 
     @GET
+    @Produces(MediaType.TEXT_HTML)
+    public TemplateInstance get() {
+        return index.data("myname", "HomeDashboard");     
+    }
+    
+    @GET
     @Path("{id}")
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance get(String id) {

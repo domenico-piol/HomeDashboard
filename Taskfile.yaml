@@ -12,16 +12,17 @@ tasks:
         cmds:
             - echo "Taskfile for {{.GREETING}}"
             - 'echo "    Usage: task <taskname>"'
-            - 'echo "    Valid tasks: build, create-image, down, run, cleanall"'
+            - 'echo "    Valid tasks: build, build-container, run-dev, run-podman, stop-podman, cleanall"'
         silent: true
 
     build:
         cmds:
-            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman
+            - mvn clean package
         silent: true
     
-    create-image:
+    build-container:
         cmds:
+            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman
             - podman build -t domenicopiol/homedashboard:{{.IMAGE_VERSION}} .
             - podman tag domenicopiol/homedashboard:{{.IMAGE_VERSION}} domenicopiol/homedashboard:latest
         silent: true
@@ -43,6 +44,8 @@ tasks:
             - podman compose -f compose.yaml up -d
             - echo
             - podman ps -a
+            - echo ""
+            - echo "connect to http://localhost:8080/index/bla"
         silent: true
     
     cleanall:
