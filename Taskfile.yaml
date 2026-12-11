@@ -26,9 +26,9 @@ tasks:
     
     build-container:
         cmds:
-            - cmd: mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman
+            - cmd: mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman 
               if: '[ "{{OS}}" = "darwin" ]'
-            - cmd: mvn clean package -Dnative
+            - cmd: mvn clean package -Dnative -Dquarkus.native.march=x86-64-v2
               if: '[ "{{OS}}" = "linux" ]'
             - podman build -t domenicopiol/homedashboard:{{.IMAGE_VERSION}} .
             - podman tag domenicopiol/homedashboard:{{.IMAGE_VERSION}} domenicopiol/homedashboard:latest
@@ -36,7 +36,7 @@ tasks:
 
     build-x86-on-macos:
         cmds:
-            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-graalvmce-builder-image:25i6-java25.0.5.1-amd64
+            - mvn clean package -Dnative -Dquarkus.native.container-build=true -Dquarkus.native.container-runtime=podman -Dquarkus.native.march=x86-64-v2 -Dquarkus.native.builder-image=quay.io/quarkus/ubi-quarkus-graalvmce-builder-image:25i6-java25.0.5.1-amd64
             - podman build --arch amd64 -t domenicopiol/homedashboard:{{.IMAGE_VERSION}}-amd64 .
         silent: true
     
