@@ -14,19 +14,30 @@ spec:
     spec:
       containers:
       - name: homedashboard
-        image: ds224plus.piol.local:5555/homedashboard:vx86
+        image: ds224plus.piol.local:5555/homedashboard:x86-v1
         ports:
         - containerPort: 80
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: homedashboard
+  name: homedashboard-service
 spec:
   selector:
     app: homedashboard
   ports:
   - protocol: TCP
-    port: 80
-    targetPort: 80
+    port: 8080
+    targetPort: 8080
 ---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: homedashboard-route
+spec:
+  port:
+    targetPort: 8080
+  to:
+    kind: Service
+    name: homedashboard-service
+    weight: 100
