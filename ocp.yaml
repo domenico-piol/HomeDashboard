@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homedashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homedashboard
+  template:
+    metadata:
+      labels:
+        app: homedashboard
+    spec:
+      containers:
+      - name: homedashboard
+        image: ds224plus.piol.local:5555/homedashboard:x86-v1
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homedashboard-service
+spec:
+  selector:
+    app: homedashboard
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: homedashboard-route
+spec:
+  port:
+    targetPort: 8080
+  to:
+    kind: Service
+    name: homedashboard-service
+    weight: 100
