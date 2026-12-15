@@ -127,7 +127,7 @@
                     <includeLicenseText>false</includeLicenseText>
                     <outputReactorProjects>true</outputReactorProjects>
                     <outputFormat>all</outputFormat>
-                    <outputName>CycloneDX-Sbom</outputName>
+                    <outputName>HomeDashboard-CycloneDX-sbom</outputName>
                 </configuration>
             </plugin>
         </plugins>
