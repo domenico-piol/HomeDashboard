@@ -92,16 +92,24 @@
                 
               <p class="fg-2 mb-3"><pre style="overflow:auto"><div id="ansible-log"></div></pre></p>
 
-              <script type="text/javascript">
-                  // Get a reference to the HTML element
-                  const ansiOutput = document.getElementById('ansible-log');
+              <script>
+                // Connect to the Java SSE endpoint
+                const eventSource = new EventSource('/logs/stream/aaa');
 
-                  // Initialize the ANSI-UP library
-                  const ansi_up = new AnsiUp();
+                const ansiOutput = document.getElementById('ansible-log');
+                const ansi_up = new AnsiUp();
 
-                  // Convert ANSI to HTML and display it
-                  ansiOutput.innerHTML = ansi_up.ansi_to_html('{ansible-logs}');
-              </script>
+                eventSource.onmessage = (event) => {
+                    ansiOutput.innerHTML += ansi_up.ansi_to_html(event.data);
+                }
+
+                // Handle completion or connection drops
+                eventSource.onerror = () => {
+                    console.log("Stream closed or encountered an error.");
+                    eventSource.close(); // Prevents automatic reconnection if the stream is simply done
+                };
+            </script>
+              
 
             </div>
             
