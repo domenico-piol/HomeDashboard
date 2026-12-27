@@ -5,7 +5,8 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-
+import jakarta.ws.rs.sse.OutboundSseEvent;
+import jakarta.ws.rs.sse.Sse;
 import io.quarkus.qute.TemplateInstance;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
@@ -30,6 +31,9 @@ public class LogsResource {
     @Inject
     Template logs;
 
+    @Inject
+    Sse sse;
+
     @GET
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance get() {
@@ -49,7 +53,8 @@ public class LogsResource {
     @Path("/stream/{id}")
     @Produces(MediaType.SERVER_SENT_EVENTS)
     @RestStreamElementType(MediaType.TEXT_PLAIN)
-    public Multi<String> getStream(String id) {
+    //public Multi<String> getStream(String id) {
+    public Multi<OutboundSseEvent> getStream(String id) {
         String[] cmd = { "/bin/bash", "-c", "lancheck.sh" };
         
         Map<String, String> env = new HashMap<>(System.getenv());
@@ -60,7 +65,7 @@ public class LogsResource {
         try {
             PtyProcess process = new PtyProcessBuilder().setCommand(cmd).setEnvironment(env).setDirectory(System.getProperty("user.home")).start();
 
-            return Multi.createFrom().<String>emitter(emitter -> {
+            return Multi.createFrom().<OutboundSseEvent>emitter(emitter -> {
                 String line;
 
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
@@ -70,8 +75,11 @@ public class LogsResource {
                         if (emitter.isCancelled()) {
                             break;
                         }
-                        emitter.emit(line + "\n");
+                        emitter.emit(sse.newEvent(line + "\n"));
                     }
+
+                    emitter.emit(sse.newEvent("DONE", "DONE")); // Send a custom 'done' event
+                    
                     emitter.complete();
                 } catch (Exception e) {
                     emitter.fail(e);
@@ -83,7 +91,7 @@ public class LogsResource {
             e.printStackTrace();
         }
 
-        return Multi.createFrom().items("\\n");
+        return Multi.createFrom().item(sse.newEvent("\\n"));
     }
 
 

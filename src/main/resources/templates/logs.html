@@ -103,6 +103,12 @@
                     ansiOutput.innerHTML += ansi_up.ansi_to_html(event.data);
                 }
 
+                // Custom 'done' event sent right before emitter.complete()
+                eventSource.addEventListener('DONE', () => {
+                    eventSource.close(); // Stops the browser from reconnecting
+                    ansiOutput.innerHTML += ansi_up.ansi_to_html("DONE");
+                });
+
                 // Handle completion or connection drops
                 eventSource.onerror = () => {
                     console.log("Stream closed or encountered an error.");
