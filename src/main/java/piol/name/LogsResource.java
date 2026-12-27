@@ -77,10 +77,9 @@ public class LogsResource {
                         }
                         emitter.emit(sse.newEvent(line + "\n"));
                     }
-
-                    emitter.emit(sse.newEvent("DONE", "DONE")); // Send a custom 'done' event
-                    
+                    emitter.emit(sse.newEvent("DONE", "DONE")); // Send a custom 'done' event                    
                     emitter.complete();
+                    System.out.println("Process completed");
                 } catch (Exception e) {
                     emitter.fail(e);
                 }

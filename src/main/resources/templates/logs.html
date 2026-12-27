@@ -81,6 +81,10 @@
             <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAnsible" type="button" role="tab" aria-selected="true">Ansible Output</button></li>
             <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabOther" type="button" role="tab" aria-selected="false">Other</button></li>            
           </ul>
+
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <img src="/assets/images/6-dots-rotate.svg" alt="busy-spinner" id="busy-spinner" style="width: 20px; height: 20px;">
+          </div>
         </div>
 
 
@@ -96,8 +100,11 @@
                 // Connect to the Java SSE endpoint
                 const eventSource = new EventSource('/logs/stream/aaa');
 
+                const busySpinner = document.getElementById('busy-spinner');
                 const ansiOutput = document.getElementById('ansible-log');
                 const ansi_up = new AnsiUp();
+
+                busySpinner.style.display = 'inline-block'; // Show the spinner when starting
 
                 eventSource.onmessage = (event) => {
                     ansiOutput.innerHTML += ansi_up.ansi_to_html(event.data);
@@ -106,7 +113,8 @@
                 // Custom 'done' event sent right before emitter.complete()
                 eventSource.addEventListener('DONE', () => {
                     eventSource.close(); // Stops the browser from reconnecting
-                    ansiOutput.innerHTML += ansi_up.ansi_to_html("DONE");
+
+                    busySpinner.style.display = 'none'; // Hide the spinner when done
                 });
 
                 // Handle completion or connection drops
