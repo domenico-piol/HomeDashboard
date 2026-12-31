@@ -25,11 +25,11 @@ import com.pty4j.PtyProcessBuilder;
 import io.quarkus.qute.Template;
 
 
-@Path("/logs")
-public class LogsResource {
+@Path("/lancheck")
+public class LanCheckResource {
 
     @Inject
-    Template logs;
+    Template lancheck;
 
     @Inject
     Sse sse;
@@ -37,17 +37,9 @@ public class LogsResource {
     @GET
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance get() {
-        String logsOutput = getLogs("HomeDashboard");
-        return logs.data("ansible-logs", logsOutput);     
+        return lancheck.data("output-log", "");     
     }
     
-    @GET
-    @Path("{id}")
-    @Produces(MediaType.TEXT_HTML)
-    public TemplateInstance get(String id) {
-        String logsOutput = getLogs(id);
-        return logs.data("ansible-logs", logsOutput);     
-    }
 
     @GET
     @Path("/stream/{id}")
@@ -93,66 +85,4 @@ public class LogsResource {
         return Multi.createFrom().item(sse.newEvent("\\n"));
     }
 
-
-    private String getLogs(String id) {
-        //String[] cmd = { "/bin/bash", "-c", "ls -lsa" };
-        String[] cmd = { "/bin/bash", "-c", "ansible-playbook -version" };
-        
-        Map<String, String> env = new HashMap<>(System.getenv());
-        env.putIfAbsent("TERM", "xterm-256color");
-
-        String logsOutput = "";
-
-        try {
-            PtyProcess process = new PtyProcessBuilder().setCommand(cmd).setEnvironment(env).setDirectory(System.getProperty("user.home")).start();
-          
-            try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-                String line = "";
-                while ((line = reader.readLine()) != null) {
-                    logsOutput += line + "\\n";
-                }
-            }
-        
-            int exitCode = process.waitFor();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return logsOutput.trim();
-    }
-
-    /*private String getLogStream(String id) {
-        String[] cmd = { "/bin/bash", "-c", "lancheck.sh" };
-        
-        Map<String, String> env = new HashMap<>(System.getenv());
-        env.putIfAbsent("TERM", "xterm-256color");
-
-        String logsOutput = "";
-
-        System.out.println("step 1.1 ");
-
-        try {
-            PtyProcess process = new PtyProcessBuilder().setCommand(cmd).setEnvironment(env).setDirectory(System.getProperty("user.home")).start();
-
-            System.out.println("step 1.2 ");
-          
-            try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-                String line = "";
-                while ((line = reader.readLine()) != null) {
-                    logsOutput += line + "\\n";
-
-                    System.out.println("step 1.3 " + line);
-                }
-            }
-        
-            int exitCode = process.waitFor();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return logsOutput.trim();
-    }*/
-    
 }
